@@ -1,14 +1,14 @@
 package one.tranic.pfc.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -30,8 +30,7 @@ public class ProfileCachedCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         var rootCommand = Commands.literal("pfc")
-                .requires((source) -> source.permissions()
-                        .hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(3))));
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS));
 
         rootCommand.then(Commands.literal("reload")
                 .executes((ctx) -> reload(ctx.getSource()))
@@ -42,9 +41,10 @@ public class ProfileCachedCommand {
         );
 
         rootCommand.then(Commands.literal("clean")
-                .then(Commands.argument("player", StringArgumentType.word())
-                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(ctx.getSource().getServer().getPlayerNames(), builder))
-                        .executes((ctx) -> cleanPlayer(ctx, StringArgumentType.getString(ctx, "player"))))
+                .then(Commands.argument("player", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, ctx, builder) ->
+                                SuggestionContext.suggest(server.getPlayerNames(), builder)))
+                        .executes((ctx) -> cleanPlayer(ctx, StringArgument.getString(ctx, "player"))))
         );
 
         rootCommand.then(Commands.literal("size").executes(ProfileCachedCommand::size));
