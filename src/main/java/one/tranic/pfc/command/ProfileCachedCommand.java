@@ -1,13 +1,14 @@
 package one.tranic.pfc.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permissions;
 import one.tranic.pfc.config.Config;
 
 @SuppressWarnings("unused")
@@ -20,7 +21,7 @@ public class ProfileCachedCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         var rootCommand = Commands.literal("pfc")
-                .requires((source) -> source.permissions().hasPermission(Permissions.COMMANDS_ADMIN));
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS));
 
         rootCommand.then(Commands.literal("reload")
                 .executes((ctx) -> reload(ctx.getSource()))
@@ -31,12 +32,13 @@ public class ProfileCachedCommand {
         );
 
         rootCommand.then(Commands.literal("clean")
-                .then(Commands.argument("player", StringArgumentType.word())
-                        .suggests((ctx, builder) -> {
-                            for (String playerName : ctx.getSource().getServer().getPlayerNames())
+                .then(Commands.argument("player", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
+                            for (String playerName : server.getPlayerNames())
                                 builder.suggest(playerName);
                             return builder.buildFuture();
-                        }).executes((ctx) -> cleanPlayer(ctx, StringArgumentType.getString(ctx, "player"))))
+                        }))
+                        .executes((ctx) -> cleanPlayer(ctx, StringArgument.getString(ctx, "player"))))
         );
         rootCommand.then(Commands.literal("size").executes(ProfileCachedCommand::size));
 
