@@ -12,15 +12,17 @@ Cache online player profiles to reduce requests to the authentication server.
 3. This mod is NOT intended for servers using "offline mode" and unofficial authentication endpoints (Allow servers to use the unofficial Yggdrasil API **Mod** or **Agent**)
 4. This mod does not work when you use a Proxy in front of your server (connecting multiple servers, like BungeeCord and Velocity).
 
-## What is the meaning of this mod?
-When your server is temporarily unable to connect to Mojang's verification server, 
-it is still able to provide available connections to players already in the cache.
+## What gets cached?
 
-In addition, in servers with more daily active users, 
-it can also avoid verification server temporarily rejecting your IP by reducing the number of requests
+The server caches signed profile lookups by UUID. It also reuses a successful login check
+when the same player and session are checked again. A new connection needs a new
+verification from Mojang, including during an outage. Cached profile data cannot authorize a login.
 
-If you reload the configuration file using the command, the cache will be completely empty. 
-You need to think about it before doing this.
+In `ProfileCached.yml`, `result-timeout` sets the lifetime in minutes (default 1440, minimum 10).
+When `verify-last-ip` is enabled, a session cache hit also requires a matching IP address.
+If the server does not supply an address, the login check runs normally.
+
+Reloading the configuration clears both caches. The size command counts distinct players.
 
 ## Command
 - `/pfc reload`

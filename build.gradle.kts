@@ -1,5 +1,5 @@
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.15-SNAPSHOT"
+    id("net.fabricmc.fabric-loom") version "1.19.7"
     id("maven-publish")
 }
 
@@ -18,7 +18,7 @@ java {
 
 repositories {
     maven("https://jitpack.io")
-    maven("https://maven.terraformersmc.com/")
+    mavenCentral()
 }
 
 dependencies {
@@ -51,7 +51,7 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.jar {
     from("LICENSE") {
-        rename { "${it}_${project.base.archivesName}" }
+        rename { "${it}_${project.base.archivesName.get()}" }
     }
 }
 

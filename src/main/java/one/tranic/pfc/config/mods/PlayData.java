@@ -1,8 +1,6 @@
 package one.tranic.pfc.config.mods;
 
-import com.mojang.authlib.yggdrasil.ProfileResult;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import com.mojang.authlib.services.ProfileResult;
 
-public record PlayData(@NotNull ProfileResult profile, @Nullable String lastLoginIP) {
+public record PlayData(ProfileResult profile, String serverId, String lastLoginIP) {
 }

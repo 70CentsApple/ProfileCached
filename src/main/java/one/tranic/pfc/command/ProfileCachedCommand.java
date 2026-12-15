@@ -26,11 +26,9 @@ public class ProfileCachedCommand {
                 .executes((ctx) -> reload(ctx.getSource()))
         );
 
-
         rootCommand.then(Commands.literal("cleanall")
                 .executes(ProfileCachedCommand::clean)
         );
-
 
         rootCommand.then(Commands.literal("clean")
                 .then(Commands.argument("player", StringArgumentType.word())
@@ -47,7 +45,6 @@ public class ProfileCachedCommand {
 
     private static int reload(CommandSourceStack source) {
         Config.reload();
-
 
         source.sendSuccess(() -> Component.literal("Profile Cached is reloaded!"), true);
         return 1;
@@ -67,16 +64,15 @@ public class ProfileCachedCommand {
 
     private static int cleanPlayer(CommandContext<CommandSourceStack> ctx, String player) {
         var source = ctx.getSource();
-        if (Config.getCachedMain().cache() == null) {
+        var cache = Config.getCachedMain().cache();
+        if (cache == null) {
             source.sendFailure(Component.literal("Profile Cached is not enabled!"));
             return 0;
         }
-        var result = Config.getCachedMain().cache().getIfPresent(player);
-        if (result == null) {
+        if (!cache.invalidate(player)) {
             source.sendFailure(Component.literal("Player " + player + " is not cached!"));
             return 0;
         }
-        Config.getCachedMain().cache().invalidate(player);
         source.sendSuccess(() -> Component.literal("Cache for player " + player + " has been cleaned!"), true);
         return 1;
     }
@@ -88,7 +84,7 @@ public class ProfileCachedCommand {
             source.sendFailure(Component.literal("Profile Cached is not enabled!"));
             return 0;
         }
-        source.sendSuccess(() -> Component.literal("Profile Cached Size: " + cache.estimatedSize()), true);
+        source.sendSuccess(() -> Component.literal("Profile Cached Size: " + cache.size()), true);
         return 1;
     }
 }
