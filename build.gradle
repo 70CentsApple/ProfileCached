@@ -1,13 +1,8 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev' version '2.0.150'
     id 'idea'
-}
-
-configurations {
-    shade
-    compile.extendsFrom shade
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -18,9 +13,10 @@ version = mod_version
 group = mod_group_id
 
 repositories {
-    mavenLocal()
+    mavenCentral()
     maven {
         url = "https://jitpack.io"
+        content { includeGroup "com.github.Carleslc.Simple-YAML" }
     }
 }
 
@@ -79,18 +75,9 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
-//jarJar.enable()
-
 dependencies {
-    implementation(jarJar("com.github.Carleslc.Simple-YAML:Simple-Yaml:1.8.4"))
-    implementation(jarJar("com.github.ben-manes.caffeine:caffeine:3.2.0"))
-
-    compileOnly("one.tranic:t-proxy:1.0.1")
-}
-
-tasks.named('jarJar') {
-    jarJar.enabled = true;
-    // ...
+    jarJar(implementation("com.github.Carleslc.Simple-YAML:Simple-Yaml:1.8.4"))
+    jarJar(implementation("com.github.ben-manes.caffeine:caffeine:3.2.0"))
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

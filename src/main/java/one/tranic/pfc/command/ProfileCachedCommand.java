@@ -9,13 +9,14 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import one.tranic.pfc.ProfileCached;
 import one.tranic.pfc.config.Config;
 
-@EventBusSubscriber(modid = ProfileCached.MODID)
+@EventBusSubscriber(modid = ProfileCached.MODID, value = Dist.DEDICATED_SERVER)
 @SuppressWarnings("unused")
 public class ProfileCachedCommand {
 
@@ -27,7 +28,6 @@ public class ProfileCachedCommand {
         register(event.getDispatcher());
     }
 
-
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         var rootCommand = Commands.literal("pfc")
                 .requires((source) -> source.permissions()
@@ -36,7 +36,6 @@ public class ProfileCachedCommand {
         rootCommand.then(Commands.literal("reload")
                 .executes((ctx) -> reload(ctx.getSource()))
         );
-
 
         rootCommand.then(Commands.literal("cleanall")
                 .executes(ProfileCachedCommand::clean)
@@ -74,16 +73,15 @@ public class ProfileCachedCommand {
 
     private static int cleanPlayer(CommandContext<CommandSourceStack> ctx, String player) {
         var source = ctx.getSource();
-        if (Config.getCachedMain().cache() == null) {
+        var cache = Config.getCachedMain().cache();
+        if (cache == null) {
             source.sendFailure(DISABLED);
             return 0;
         }
-        var result = Config.getCachedMain().cache().getIfPresent(player);
-        if (result == null) {
+        if (!cache.invalidate(player)) {
             source.sendFailure(Component.literal("Player " + player + " is not cached!"));
             return 0;
         }
-        Config.getCachedMain().cache().invalidate(player);
         source.sendSuccess(() -> Component.literal("Cache for player " + player + " has been cleaned!"), true);
         return 1;
     }
@@ -95,7 +93,7 @@ public class ProfileCachedCommand {
             source.sendFailure(DISABLED);
             return 0;
         }
-        source.sendSuccess(() -> Component.literal("Profile Cached Size: " + cache.estimatedSize()), true);
+        source.sendSuccess(() -> Component.literal("Profile Cached Size: " + cache.size()), true);
         return 1;
     }
 }

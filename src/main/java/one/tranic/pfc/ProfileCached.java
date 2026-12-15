@@ -1,12 +1,13 @@
 package one.tranic.pfc;
 
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import one.tranic.pfc.config.Config;
 import org.slf4j.Logger;
 
-@Mod(ProfileCached.MODID)
+@Mod(value = ProfileCached.MODID, dist = Dist.DEDICATED_SERVER)
 public class ProfileCached {
     public static final String MODID = "profile_cached";
     public static final Logger LOGGER = org.slf4j.LoggerFactory.getLogger("Profile Cached");
@@ -16,8 +17,7 @@ public class ProfileCached {
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        LOGGER.warn("ProfileCached is not compatible with non-OnlineMode accounts!");
-        LOGGER.warn("(i.e. accounts that do not perform account verification, or accounts that use the third-party Yggdrasil verification serve");
+        LOGGER.info("ProfileCached requires an online-mode server.");
         Config.reload();
     }
 }
